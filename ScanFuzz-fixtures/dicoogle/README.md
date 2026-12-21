@@ -1,0 +1,16 @@
+# ScanFuzz archive evaluation
+
+This test checks whether Dicoogle preserves a synthetic CT image and its binary segmentation through directory indexing, search, and HTTP retrieval. All pixels and metadata are synthetic.
+
+Copy the two synthetic DICOM files from the parent directory into this directory. Extract the official Dicoogle 3.6.0 distribution beside this README so that `Dicoogle_v3.6.0/dicoogle.jar` and the bundled `Plugins` directory are present. Use a fresh local test instance on a private machine. The script starts that instance on port 8080, signs in with the fresh distribution’s test credentials, and stops it at the end. Run with Java available and port 8080 free.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install highdicom==0.28.1
+python check_index_retrieve.py
+```
+
+The expected result is three PASS lines covering CT retrieval, SEG retrieval, and the reference from the retrieved SEG to the retrieved CT. The test compares both pixel arrays and the study, series, and instance identifiers in the returned files. This run uses directory indexing and HTTP retrieval. Direct DICOM C-STORE of the segmentation is a separate workflow.
+
+[Dicoogle 3.6.0 release](https://github.com/bioinformatics-ua/dicoogle/releases/tag/3.6.0)
