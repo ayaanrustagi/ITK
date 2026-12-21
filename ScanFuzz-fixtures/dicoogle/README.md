@@ -29,3 +29,14 @@ python check_c_store.py
 Both C-STORE requests should return status 0, followed by the same three verification passes.
 
 For direct upload with Implicit VR Little Endian, use a fresh extraction and run `python check_c_store.py --implicit-vr`. Both modes are verified locally on Dicoogle 3.6.0.
+
+## Three-slice archive check
+
+Use the direct-upload configuration in a fresh Dicoogle extraction. From this directory, generate the synthetic cases and run the three-slice test:
+
+```sh
+python ../cross-reader/generate_cases.py cases
+python check_multi.py
+```
+
+The test uses the generated odd-multi-frame case. Expect four successful C-STORE responses, four retrieval checks, and a pass for matching each of the three SEG frames to its source CT slice. The recorded local run used Explicit VR Little Endian.
