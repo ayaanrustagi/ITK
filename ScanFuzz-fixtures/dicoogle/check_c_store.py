@@ -1,4 +1,5 @@
 """Check the ScanFuzz pair against an isolated, freshly extracted Dicoogle."""
+import argparse
 import http.cookiejar
 import io
 import json
@@ -10,7 +11,8 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor
 
 import numpy as np
 from highdicom.seg import segread
-from pydicom import dcmread
+from pydicom import dcmread, dcmwrite
+from pydicom.uid import ImplicitVRLittleEndian
 from pynetdicom import AE
 
 root = Path(__file__).resolve().parent
@@ -19,6 +21,18 @@ sources = root
 pair = [(path, dcmread(path)) for path in (
     sources / "synthetic-ct.dcm", sources / "synthetic-binary-seg.dcm"
 )]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--implicit-vr", action="store_true", help="Request Implicit VR Little Endian for both uploads")
+args = parser.parse_args()
+if args.implicit_vr:
+    encoded_pair = []
+    for path, dataset in pair:
+        dataset.file_meta.TransferSyntaxUID = ImplicitVRLittleEndian
+        buffer = io.BytesIO()
+        dcmwrite(buffer, dataset, enforce_file_format=True)
+        buffer.seek(0)
+        encoded_pair.append((path, dcmread(buffer)))
+    pair = encoded_pair
 client = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
 base = "http://127.0.0.1:8080"
 

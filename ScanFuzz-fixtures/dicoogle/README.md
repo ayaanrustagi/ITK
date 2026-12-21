@@ -19,7 +19,7 @@ For the implicit VR case, repeat in a fresh directory with a fresh Dicoogle extr
 
 ## Direct DICOM upload
 
-Use a fresh extraction for this check. Copy `c-store-server.xml` into `Dicoogle_v3.6.0/confs/server.xml`, creating the `confs` directory first. The supplied configuration enables Segmentation Storage with Explicit VR Little Endian and selects Lucene and file storage. Keep ports 8080, 6666, and 1045 free on the private test machine.
+Use a fresh extraction for this check. Copy `c-store-server.xml` into `Dicoogle_v3.6.0/confs/server.xml`, creating the `confs` directory first. The supplied configuration enables Segmentation Storage with Explicit and Implicit VR Little Endian and selects Lucene and file storage. Keep ports 8080, 6666, and 1045 free on the private test machine.
 
 ```sh
 python -m pip install pynetdicom==3.0.4
@@ -27,3 +27,5 @@ python check_c_store.py
 ```
 
 Both C-STORE requests should return status 0, followed by the same three verification passes.
+
+For direct upload with Implicit VR Little Endian, use a fresh extraction and run `python check_c_store.py --implicit-vr`. Both modes are verified locally on Dicoogle 3.6.0.

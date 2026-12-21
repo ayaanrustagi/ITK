@@ -44,6 +44,7 @@
         <uid>1.2.840.10008.5.1.4.1.1.66.4</uid>
         <transfer-syntaxes>
           <transfer-syntaxes>1.2.840.10008.1.2.1</transfer-syntaxes>
+          <transfer-syntaxes>1.2.840.10008.1.2</transfer-syntaxes>
         </transfer-syntaxes>
       </sop-classes>
       <sop-classes>
