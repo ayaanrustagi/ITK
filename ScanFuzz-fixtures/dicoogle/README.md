@@ -14,3 +14,5 @@ python check_index_retrieve.py
 The expected result is three PASS lines covering CT retrieval, SEG retrieval, and the reference from the retrieved SEG to the retrieved CT. The test compares both pixel arrays and the study, series, and instance identifiers in the returned files. This run uses directory indexing and HTTP retrieval. Direct DICOM C-STORE of the segmentation is a separate workflow.
 
 [Dicoogle 3.6.0 release](https://github.com/bioinformatics-ua/dicoogle/releases/tag/3.6.0)
+
+For the implicit VR case, repeat in a fresh directory with a fresh Dicoogle extraction and run `python check_index_retrieve.py --implicit-vr`. This mode assigns new study, series, and instance identifiers and updates the source references before indexing so results from an earlier run cannot satisfy the query.

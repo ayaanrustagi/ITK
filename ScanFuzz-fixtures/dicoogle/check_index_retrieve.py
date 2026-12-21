@@ -1,4 +1,5 @@
 """Check the ScanFuzz pair against an isolated, freshly extracted Dicoogle."""
+import argparse
 import http.cookiejar
 import io
 import json
@@ -11,6 +12,11 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor
 import numpy as np
 from highdicom.seg import segread
 from pydicom import dcmread
+from pydicom.uid import ImplicitVRLittleEndian, generate_uid
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--implicit-vr", action="store_true", help="Re-encode the synthetic pair as Implicit VR Little Endian")
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parent
 archive = root / "Dicoogle_v3.6.0"
@@ -47,8 +53,23 @@ with (root / "roundtrip-server.log").open("w") as log:
         token = login.get("token")
         fixture_dir = root / "synthetic-input"
         fixture_dir.mkdir(exist_ok=True)
-        for path, _ in pair:
-            (fixture_dir / path.name).write_bytes(path.read_bytes())
+        if args.implicit_vr:
+            study_uid = generate_uid()
+            replacements = {}
+            for _, ds in pair:
+                replacements[ds.StudyInstanceUID] = study_uid
+                replacements[ds.SeriesInstanceUID] = generate_uid()
+                replacements[ds.SOPInstanceUID] = generate_uid()
+            for path, ds in pair:
+                for element in ds.iterall():
+                    if element.VR == "UI" and element.VM == 1:
+                        element.value = replacements.get(element.value, element.value)
+                ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+                ds.file_meta.TransferSyntaxUID = ImplicitVRLittleEndian
+                ds.save_as(fixture_dir / path.name, enforce_file_format=True)
+        else:
+            for path, _ in pair:
+                (fixture_dir / path.name).write_bytes(path.read_bytes())
         request("/management/tasks/index", {"uri": fixture_dir.as_uri()}, form={"uri": fixture_dir.as_uri()}, token=token)
         retrieved = []
         for path, ds in pair:
