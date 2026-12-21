@@ -30,3 +30,11 @@ With the same Python dependency, run python generate_source_pair.py generated.
 The output contains the same pixel pattern and newly generated instance
 identifiers. Copy check_source_pair.py into generated and run it there to
 check that the new source reference and all mask pixels match.
+
+Further evaluations
+
+The cross-reader/README.md includes generated binary and fractional segmentation cases and a comparison across ITK reader modes and pydicom.
+
+The dicoogle/README.md checks directory indexing, study and series queries, HTTP retrieval, both pixel arrays, and the segmentation’s reference to its source CT. Explicit and implicit VR modes passed in separate fresh local Dicoogle 3.6.0 instances.
+
+The upstream ITK change is merged in https://github.com/InsightSoftwareConsortium/ITK/pull/7175.
